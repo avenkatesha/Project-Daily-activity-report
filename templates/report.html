@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Project Survey Report</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef1f5;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* -------- TOP CENTER BRANDING -------- */
+        .top-brand {
+            text-align: center;
+            font-size: 32px;
+            font-weight: 900;
+            letter-spacing: 6px;
+            color: #1f3c88;
+            opacity: 0.12;
+            margin-top: 15px;
+            user-select: none;
+        }
+
+        h2 {
+            text-align: center;
+            margin-top: 10px;
+            color: #1f3c88;
+        }
+
+        /* -------- FILTER SECTION -------- */
+        .filter-wrapper {
+            display: flex;
+            justify-content: center;
+            margin: 25px 0 35px 0;
+        }
+
+        .filter-box {
+            background: white;
+            padding: 20px 26px;
+            border-radius: 12px;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.12);
+            min-width: 1050px;
+        }
+
+        .filter-row {
+            display: flex;
+            align-items: flex-end;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #374151;
+        }
+
+        select,
+        input[type="datetime-local"] {
+            padding: 9px 12px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            font-size: 14px;
+            min-width: 220px;
+            background: #f9fafb;
+        }
+
+        select:focus,
+        input:focus {
+            border-color: #1f3c88;
+            box-shadow: 0 0 0 2px rgba(31,60,136,0.2);
+            background: #fff;
+            outline: none;
+        }
+
+        /* -------- BUTTONS -------- */
+        button,
+        .export-btn {
+            padding: 10px 22px;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.25s ease;
+        }
+
+        button {
+            background: #1f3c88;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #14275a;
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 6px 14px rgba(0,0,0,0.25);
+        }
+
+        .export-btn {
+            background: #4CAF50;
+            color: white;
+            display: inline-block;
+        }
+
+        .export-btn:hover {
+            background: #3e8e41;
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 6px 14px rgba(0,0,0,0.25);
+        }
+
+        /* -------- TIMESTAMP -------- */
+        .timestamp {
+            text-align: center;
+            margin-top: 12px;
+            font-size: 13px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        /* -------- LOADER -------- */
+        .loader {
+            display: none;
+            margin: 20px auto;
+            border: 6px solid #f3f3f3;
+            border-top: 6px solid #1f3c88;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* -------- PROJECT CARD -------- */
+        .projects-grid {
+            width: 95%;
+            margin: auto;
+        }
+
+        .project-card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+        }
+
+        .project-card h3 {
+            text-align: center;
+            color: #1f3c88;
+            margin-bottom: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #1f3c88;
+            color: white;
+            padding: 10px;
+        }
+
+        td {
+            padding: 9px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        @media (max-width: 1100px) {
+            .filter-box {
+                min-width: auto;
+                width: 95%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Top Center Branding -->
+<div class="top-brand">S1 STYRA</div>
+
+<h2>Project Survey Report</h2>
+
+<div class="filter-wrapper">
+    <form method="get" class="filter-box" onsubmit="showLoader()">
+
+        <div class="filter-row">
+
+            <div class="field">
+                <label>Select Project</label>
+                <select name="project" onchange="autoSubmit()">
+                    <option value="">All Projects</option>
+                    {% for p in projects %}
+                    <option value="{{ p }}"
+                        {% if selected_project == p %} selected {% endif %}>
+                        {{ p }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="field">
+                <label>From Date & Time</label>
+                <input type="datetime-local" name="from_date" value="{{ from_date }}">
+            </div>
+
+            <div class="field">
+                <label>To Date & Time</label>
+                <input type="datetime-local" name="to_date" value="{{ to_date }}">
+            </div>
+
+            <div class="field">
+                <label>&nbsp;</label>
+                <button type="submit">Load Report</button>
+            </div>
+
+            <div class="field">
+                <label>&nbsp;</label>
+                <a class="export-btn"
+                   href="/export?from_date={{ from_date }}&to_date={{ to_date }}&project={{ selected_project }}">
+                    Export Excel
+                </a>
+            </div>
+
+        </div>
+
+        <div class="timestamp">
+            Generated at: {{ current_timestamp }}
+        </div>
+
+    </form>
+</div>
+
+<div id="loader" class="loader"></div>
+
+<div class="projects-grid">
+{% for project in results %}
+    <div class="project-card">
+        <h3>{{ project.project }}</h3>
+
+        {% if project.rows %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Project ID</th>
+                    <th>Activity</th>
+                    <th>Total Count</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in project.rows %}
+                <tr>
+                    <td>{{ row[1] }}</td>
+                    <td>{{ row[2] }}</td>
+                    <td>{{ row[3] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+            <p style="text-align:center;">No data available</p>
+        {% endif %}
+    </div>
+{% endfor %}
+</div>
+
+<script>
+function showLoader() {
+    document.getElementById("loader").style.display = "block";
+}
+
+function autoSubmit() {
+    showLoader();
+    document.querySelector("form").submit();
+}
+</script>
+
+</body>
+</html>
