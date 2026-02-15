@@ -6,22 +6,50 @@ import psycopg2
 from psycopg2 import OperationalError
 from psycopg2.pool import SimpleConnectionPool
 from concurrent.futures import ThreadPoolExecutor
+from dotenv import load_dotenv
+import os
+from dotenv import load_dotenv
+load_dotenv()  # loads the .env file
 
+PROJECTS = [
+    {
+        "name": "MVVNL",
+        "project_ids": [19],
+        "host": os.getenv("MVVNL_HOST"),
+        "db": os.getenv("MVVNL_DB"),
+        "user": os.getenv("MVVNL_USER"),
+        "password": os.getenv("MVVNL_PASSWORD")
+    },
+    {
+        "name": "MGVCL",
+        "project_ids": [9],
+        "host": os.getenv("MGVCL_HOST"),
+        "db": os.getenv("MGVCL_DB"),
+        "user": os.getenv("MGVCL_USER"),
+        "password": os.getenv("MGVCL_PASSWORD")
+    },
+    {
+        "name": "DGVCL",
+        "project_ids": [13],
+        "host": os.getenv("DGVCL_HOST"),
+        "db": os.getenv("DGVCL_DB"),
+        "user": os.getenv("DGVCL_USER"),
+        "password": os.getenv("DGVCL_PASSWORD")
+    },
+    {
+        "name": "APDCL P7",
+        "project_ids": [15],
+        "host": os.getenv("APDCL_HOST"),
+        "db": os.getenv("APDCL_DB"),
+        "user": os.getenv("APDCL_USER"),
+        "password": os.getenv("APDCL_PASSWORD")
+    }
+]
 app = Flask(__name__)
 DB_PORT = 5432
 WEB_LIMIT = 5000  # limit rows for web display
 
-# ---------------- PROJECT CONFIG ----------------
-PROJECTS = [
-    {"name": "MVVNL", "project_ids": [19], "host": "172.31.1.119", "db": "styraiipl_mvvnl_prod",
-     "user": "styra_mvvnl7", "password": "4LBMbI15J4vU"},
-    {"name": "MGVCL", "project_ids": [9], "host": "172.31.32.2", "db": "styraiipl_mgvcl_prod",
-     "user": "styra_mgvcl7", "password": "iO2cG83PXhF9"},
-    {"name": "DGVCL", "project_ids": [13], "host": "172.28.66.15", "db": "styraiipl_dgvcl_prod",
-     "user": "styra_dgvcl7", "password": "6lrrsQGdCcyv"},
-    {"name": "APDCL P7", "project_ids": [15], "host": "172.29.52.32", "db": "styraiipl_pack7_test",
-     "user": "read_only", "password": "Y!e3Bd~73rF8)JR"}
-]
+
 
 # ---------------- SQL QUERIES ----------------
 BASE_QUERY = """
